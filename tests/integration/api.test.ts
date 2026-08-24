@@ -92,6 +92,20 @@ describe('Document Vault API (integration)', () => {
     expect(result.errors?.[0]?.extensions?.['code']).toBe('BAD_USER_INPUT');
   });
 
+  it('rejects a duplicate slug as a GraphQL error, not an unhandled 500', async () => {
+    const first = await exec(`
+      mutation { createCollection(input: { name: "Work", slug: "work" }) { id } }
+    `);
+    expect(first.errors).toBeUndefined();
+
+    const second = await exec(`
+      mutation { createCollection(input: { name: "Work Again", slug: "work" }) { id } }
+    `);
+    expect(second.data).toBeNull();
+    expect(second.errors?.[0]?.extensions?.['code']).toBe('BAD_USER_INPUT');
+    expect(second.errors?.[0]?.message).toBe('slug "work" is already in use');
+  });
+
   it('rejects a malformed slug', async () => {
     const result = await exec(`
       mutation { createCollection(input: { name: "Work", slug: "Not Valid!" }) { id } }

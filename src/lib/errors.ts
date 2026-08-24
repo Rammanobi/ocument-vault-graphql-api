@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { GraphQLError } from 'graphql';
 
 export function userInputError(message: string): GraphQLError {
@@ -10,4 +11,10 @@ export function notFoundError(entity: string, id: string): GraphQLError {
   return new GraphQLError(`${entity} with id "${id}" was not found`, {
     extensions: { code: 'NOT_FOUND' },
   });
+}
+
+export function isUniqueConstraintViolation(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+  );
 }

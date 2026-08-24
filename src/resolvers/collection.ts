@@ -1,6 +1,6 @@
 import type { Collection, Document } from '@prisma/client';
 import type { GraphQLContext } from '../context.js';
-import { notFoundError } from '../lib/errors.js';
+import { isUniqueConstraintViolation, notFoundError, userInputError } from '../lib/errors.js';
 import { assertNonEmpty, assertValidSlug } from '../lib/validation.js';
 
 interface CreateCollectionInput {
@@ -36,7 +36,14 @@ export const collectionMutations = {
     assertNonEmpty(name, 'name');
     assertValidSlug(slug);
 
-    return ctx.prisma.collection.create({ data: { name, slug } });
+    try {
+      return await ctx.prisma.collection.create({ data: { name, slug } });
+    } catch (error) {
+      if (isUniqueConstraintViolation(error)) {
+        throw userInputError(`slug "${slug}" is already in use`);
+      }
+      throw error;
+    }
   },
 };
 

@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test';
+import { Prisma } from '@prisma/client';
 import type { Collection, PrismaClient } from '@prisma/client';
 import { collectionMutations, collectionQueries } from '../../src/resolvers/collection.js';
 import type { GraphQLContext } from '../../src/context.js';
@@ -63,5 +64,18 @@ describe('collectionMutations.createCollection', () => {
         ctx,
       ),
     ).rejects.toThrow(/invalid/);
+  });
+
+  it('translates a duplicate slug into a BAD_USER_INPUT error instead of leaking the raw Prisma error', async () => {
+    const uniqueViolation = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+      code: 'P2002',
+      clientVersion: '5.22.0',
+    });
+    const create = mock(() => Promise.reject(uniqueViolation));
+    const ctx = makeContext({ create });
+
+    await expect(
+      collectionMutations.createCollection(null, { input: { name: 'Work', slug: 'work' } }, ctx),
+    ).rejects.toThrow('slug "work" is already in use');
   });
 });
