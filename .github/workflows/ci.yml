@@ -1,0 +1,35 @@
+# Minimal CI workflow.
+#
+# We intentionally run only the unit tests (`bun run test`) here and skip
+# `test:integration`, since the integration suite requires a live Postgres
+# database. Wiring up a `postgres` service container + `prisma migrate
+# deploy` just to run integration tests in CI adds real complexity for a
+# "minimal" pipeline, so it's left out; the unit suite plus lint/typecheck
+# already gives solid signal on every PR.
+name: CI
+
+on:
+  pull_request:
+
+jobs:
+  lint-test:
+    name: lint-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Unit tests
+        run: bun run test
