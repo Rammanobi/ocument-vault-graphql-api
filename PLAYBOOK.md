@@ -334,6 +334,44 @@ scope.
 
 ---
 
+## Remaining Tasks / Open Items
+
+What's done vs. what's still outstanding as of the last update to this file.
+
+**Done**:
+- [x] Full required API surface implemented and manually verified
+- [x] Real `prisma migrate dev` migration committed (no hand-written SQL)
+- [x] Validation errors (`BAD_USER_INPUT`/`NOT_FOUND`) instead of unhandled 500s
+- [x] Duplicate-slug bug found (manual edge-case pass) and fixed, with regression tests
+- [x] 35 automated tests (unit + integration), all passing via `bun run sanity`
+- [x] Bonus: `bun run sanity`, `Dockerfile`, minimal GitHub Actions CI
+- [x] `README.md` (setup, API reference, tradeoffs) and this `PLAYBOOK.md`
+- [x] Git history: incremental commits with real messages, pushed to GitHub
+- [x] Pull request opened against `main`: see repo → PR #1
+- [x] `DEMO_SCRIPT.md` — a timed 5-minute walkthrough script for the demo video
+
+**Still outstanding — yours to do**:
+- [ ] Record the actual 5–10 min walkthrough (Loom or Jam), using `DEMO_SCRIPT.md` as the script
+- [ ] Submit at burdenoff.com/careersubmissions with the GitHub repo link + video link, using the email address specified in the assignment email
+- [ ] Optional: merge PR #1 into `main` before or after submitting (assignment just asks that it exist as a PR — merging isn't required but is fine to do)
+
+**Known, deliberately unfixed** (documented, not bugs — don't "fix" these
+without discussing first, they're intentional scope calls):
+- `Document.collection` field resolver N+1 (no DataLoader) — see "Resolver Behavior" section above
+- Search is substring `ILIKE`, not full-text/ranked search
+- No upper-bound *error* on `take` (silently clamped to 100 instead)
+- `updateDocument`/`createDocument` have no unique-constraint handling (only `createCollection`'s slug does) — fine today since neither has a unique field, but note this if you add one later
+
+**If you want to keep improving before submitting** (all optional, not
+required by the assignment — see "Explicitly out of scope" above before
+adding anything bigger than this):
+- Turn the manually-verified edge cases (malformed UUIDs, unicode search,
+  no-op self-move, double-delete) into actual automated tests instead of
+  just a note in this playbook
+- Add the DataLoader fix for the N+1 if you want a stronger submission signal
+
+---
+
 ## Where to look for ground truth
 
 This playbook is a snapshot. If it and the code disagree, the code wins —
